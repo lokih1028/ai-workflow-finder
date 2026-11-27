@@ -6,16 +6,16 @@
 window.APP_CONFIG = {
   brand: {
     zh: {
-      name: "AI 工作流匹配器",
+      name: "AI探索者胡哥 · AI 工作流匹配器",
       subtitle: "零成本 AI 自媒体工作流匹配 & 提示词生成器",
-      badge: "纯配音图文 / 动画自媒体工具箱",
-      footerNote: "100% 静态零外部 CDN · 支持 GitHub Pages 免费托管 · 修改 config.js 即可自定义品牌与引流链接"
+      badge: "公众号「AI探索者胡哥」专属 · 纯配音图文/动画工具箱",
+      footerNote: "公众号：AI探索者胡哥 · 100% 静态零外部 CDN · GitHub Pages 免费托管"
     },
     en: {
-      name: "AI Workflow Finder",
+      name: "AI Explorer Huge · Workflow Finder",
       subtitle: "Zero-Cost AI Creator Workflow Matcher & Prompt Generator",
-      badge: "Faceless Voiceover & Motion-Graphics Toolkit",
-      footerNote: "100% static, zero external CDN · GitHub Pages ready · Edit config.js to customize branding & links"
+      badge: "By WeChat Official Account「AI探索者胡哥」· Faceless Creator Toolkit",
+      footerNote: "WeChat: AI探索者胡哥 · 100% static, zero external CDN · Hosted on GitHub Pages"
     }
   },
 

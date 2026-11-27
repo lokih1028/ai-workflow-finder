@@ -943,7 +943,7 @@
           tone: "表达风格",
           outputLang: "生成内容语言",
           cta: "结尾引流 / 互动 CTA",
-          ctaPh: "例如：评论区扣【工作流】获取免费在线匹配工具",
+          ctaPh: "例如：关注公众号【AI探索者胡哥】，回复【工作流】获取免费在线工具",
           notes: "补充素材 / 案例要点（可选）",
           notesPh: "例如：强调 $0 零成本、纯配音不出镜、使用 Edge-TTS 与浏览器动画录制台",
           outputTitle: "3. 生成的结构化提示词（直接粘贴到 DeepSeek / ChatGPT / Claude / Gemini）",
@@ -1284,7 +1284,7 @@
         const audience = $("inputAudience").value.trim() || (isZhUI ? "AI 自媒体新手、独立创作者" : "Solo creators and indie builders");
         const toneVal = $("inputTone").value || "sharp";
         const outLang = $("inputOutputLang").value || "zh";
-        const cta = $("inputCta").value.trim() || (isZhUI ? "评论区回复【工作流】获取免费在线匹配工具" : "Comment 'WORKFLOW' to get the free interactive tool link");
+        const cta = $("inputCta").value.trim() || (isZhUI ? "关注公众号【AI探索者胡哥】，回复【工作流】获取免费在线匹配工具" : "Follow WeChat「AI探索者胡哥」& comment 'WORKFLOW' for the free interactive tool");
         const notes = $("inputNotes").value.trim() || (isZhUI ? "全程 $0 零成本、纯配音不出镜、适合 Edge-TTS + 浏览器动画录制" : "Strict $0 stack, faceless voiceover with Edge-TTS + Browser Canvas Animator");
 
         const toneMap = {
@@ -1322,7 +1322,7 @@
 \`\`\`json
 {
   "title": "${topic}",
-  "watermark": "@你的账号名",
+  "watermark": "@AI探索者胡哥",
   "theme": "paper",
   "scenes": [
     {
