@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 工作流匹配器 & 提示词生成器 | AI Workflow Finder</title>
+  <meta name="description" content="中英双语、零外部 CDN 的 AI 自媒体工作流匹配器与提示词生成器，覆盖微信公众号、视频号、小红书、抖音、YouTube 与 X 纯配音图文/动画全链路。" />
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --bg-elevated: #ffffff;
+      --bg-subtle: #efece4;
+      --ink: #181715;
+      --ink-secondary: #58544d;
+      --ink-muted: #7c776e;
+      --border: #e2ddd2;
+      --border-strong: #cfc8ba;
+      --accent: #c94422;
+      --accent-hover: #ad3719;
+      --accent-soft: #faeae5;
+      --teal: #0f766e;
+      --teal-soft: #e6f4f2;
+      --shadow-sm: 0 1px 2px rgba(24, 23, 21, 0.05);
+      --shadow-md: 0 8px 24px rgba(24, 23, 21, 0.06);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg: #121316;
+      --bg-elevated: #1b1d22;
+      --bg-subtle: #23262d;
+      --ink: #f3f1ec;
+      --ink-secondary: #b7b3aa;
+      --ink-muted: #8a867e;
+      --border: #2c3039;
+      --border-strong: #3c424e;
+      --accent: #e56242;
+      --accent-hover: #f07658;
+      --accent-soft: rgba(229, 98, 66, 0.16);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.14);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+      --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      height: 64px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--ink);
+      color: var(--bg-elevated);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: -0.03em;
+    }
+
+    .brand-title {
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    .icon-btn:active { transform: translateY(1px); }
+
+    /* Hero */
+    .hero {
+      padding: 36px 0 24px;
+    }
+
+    .hero-eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 10px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 4vw, 38px);
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+    }
+
+    .hero-sub {
+      margin: 0;
+      color: var(--ink-secondary);
+      font-size: 15px;
+      max-width: 700px;
+    }
+
+    .hero-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    /* Mode Tabs */
+    .mode-tabs {
+      display: inline-flex;
+      padding: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 22px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      border: 0;
+      background: transparent;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-tab.active {
+      background: var(--bg-elevated);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-count {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      font-weight: 600;
+    }
+
+    .mode-tab.active .tab-count {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Panels */
+    .view-panel { display: none; padding: 20px 0 56px; }
+    .view-panel.active { display: block; }
+
+    /* Filter Card */
+    .filter-shell {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 24px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 24px;
+    }
+
+    @media (max-width: 760px) {
+      .filter-grid { grid-template-columns: 1fr; }
+    }
+
+    .filter-group-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink-secondary);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      color: var(--ink);
+    }
+
+    .chip.selected {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg-elevated);
+    }
+
+    .filter-footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .link-reset {
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .link-reset:hover { text-decoration: underline; }
+
+    /* Workflow Cards */
+    .workflow-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    @media (max-width: 860px) {
+      .workflow-list { grid-template-columns: 1fr; }
+    }
+
+    .wf-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, border-color 0.16s ease;
+    }
+
+    .wf-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .wf-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .wf-meta-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+    }
+
+    .tag-free {
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+
+    .match-score {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .wf-title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.35;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .wf-summary {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .stack-table {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .stack-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .stack-role {
+      color: var(--ink-muted);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .stack-tool {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--ink);
+      text-align: right;
+    }
+
+    .wf-steps {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .wf-kpi {
+      font-size: 12.5px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      color: var(--ink);
+      border-left: 3px solid var(--teal);
+    }
+
+    .wf-actions {
+      margin-top: auto;
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .wf-time {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      border: 0;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: translateY(1px); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+    }
+
+    /* Prompt Generator Layout */
+    .prompt-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .prompt-layout { grid-template-columns: 1fr; }
+    }
+
+    .panel-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-title {
+      margin: 0 0 14px;
+      font-size: 16px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 520px) {
+      .preset-grid { grid-template-columns: 1fr; }
+    }
+
+    .preset-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover { border-color: var(--border-strong); }
+
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .preset-btn-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+      display: block;
+    }
+
+    .preset-btn-desc {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      display: block;
+      margin-top: 3px;
+      line-height: 1.4;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 560px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .field input:focus, .field select:focus, .field textarea:focus {
+      border-color: var(--accent);
+      background: var(--bg-elevated);
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .output-box {
+      width: 100%;
+      min-height: 410px;
+      padding: 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      overflow-y: auto;
+      resize: vertical;
+      color: var(--ink);
+    }
+
+    .output-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .output-stats {
+      font-size: 12px;
+      color: var(--ink-muted);
+      font-family: var(--font-mono);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Saved Prompts Drawer */
+    .saved-section {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .saved-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .saved-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .saved-item-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .saved-item-title {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .saved-item-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 24px 0 40px;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .footer-links a {
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .footer-links a:hover { color: var(--accent); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--ink);
+      color: var(--bg-elevated);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">AI</div>
+        <div class="brand-title" id="brandName">AI 工作流匹配器</div>
+      </div>
+      <div class="topbar-actions">
+        <button id="langToggleBtn" class="icon-btn" type="button" aria-label="Switch Language">EN / 中文</button>
+        <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Toggle Theme">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="hero-row">
+        <div>
+          <div class="hero-eyebrow" id="heroBadge">纯配音图文 / 动画自媒体工具箱</div>
+          <h1 id="heroTitle">AI 工作流匹配器 & 提示词生成器</h1>
+          <p class="hero-sub" id="heroSubtitle">
+            按平台与目标匹配零成本 AI 内容流水线，一键生成结构化脚本与动画分镜提示词。
+          </p>
+        </div>
+      </div>
+
+      <nav class="mode-tabs" role="tablist" aria-label="Main Workspace">
+        <button id="tabMatcher" class="mode-tab active" role="tab" aria-selected="true" type="button">
+          <span id="tabMatcherLabel">工作流匹配器</span>
+          <span class="tab-count" id="matchCountBadge">6</span>
+        </button>
+        <button id="tabPrompt" class="mode-tab" role="tab" aria-selected="false" type="button">
+          <span id="tabPromptLabel">提示词生成器</span>
+          <span class="tab-count">6</span>
+        </button>
+      </nav>
+    </section>
+
+    <!-- View 1: Workflow Matcher -->
+    <section id="viewMatcher" class="view-panel active" role="tabpanel">
+      <div class="filter-shell">
+        <div class="filter-grid">
+          <div>
+            <div class="filter-group-label" id="lblPlatform">发布平台 Platform</div>
+            <div class="chip-row" id="platformChips"></div>
+          </div>
+          <div>
+            <div class="filter-group-label" id="lblGoal">核心目标 Goal</div>
+            <div class="chip-row" id="goalChips"></div>
+          </div>
+          <div>
+            <div class="filter-group-label" id="lblFormat">内容形式 Format</div>
+            <div class="chip-row" id="formatChips"></div>
+          </div>
+          <div>
+            <div class="filter-group-label" id="lblBudget">成本偏好 Budget</div>
+            <div class="chip-row" id="budgetChips"></div>
+          </div>
+        </div>
+        <div class="filter-footer">
+          <span id="filterSummaryText"></span>
+          <button id="resetFiltersBtn" class="link-reset" type="button">重置筛选</button>
+        </div>
+      </div>
+
+      <div id="workflowList" class="workflow-list"></div>
+    </section>
+
+    <!-- View 2: Prompt Generator -->
+    <section id="viewPrompt" class="view-panel" role="tabpanel">
+      <div class="prompt-layout">
+        <div class="panel-card">
+          <h2 class="panel-title">
+            <span id="lblPresetTitle">1. 选择平台提示词模板</span>
+          </h2>
+          <div id="presetGrid" class="preset-grid"></div>
+
+          <h2 class="panel-title" style="margin-top: 6px;">
+            <span id="lblInputTitle">2. 填写选题参数</span>
+          </h2>
+
+          <div class="field">
+            <label for="inputTopic" id="lblTopic">核心选题 / 痛点主题</label>
+            <input id="inputTopic" type="text" placeholder="例如：普通人如何用 3 个免费 AI 工具日更 6 个自媒体平台" />
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="inputAudience" id="lblAudience">目标受众</label>
+              <input id="inputAudience" type="text" placeholder="例如：副业新手 / 独立开发者 / 知识博主" />
+            </div>
+            <div class="field">
+              <label for="inputTone" id="lblTone">表达风格</label>
+              <select id="inputTone"></select>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="field">
+              <label for="inputOutputLang" id="lblOutputLang">生成内容语言</label>
+              <select id="inputOutputLang">
+                <option value="zh">简体中文</option>
+                <option value="en">English</option>
+                <option value="bilingual">中英双语 (Bilingual)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="inputCta" id="lblCta">结尾引流 / 互动 CTA</label>
+              <input id="inputCta" type="text" placeholder="例如：评论区扣【工作流】获取免费在线匹配工具" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="inputNotes" id="lblNotes">补充素材 / 案例要点（可选）</label>
+            <textarea id="inputNotes" placeholder="例如：强调 $0 零成本、纯配音不出镜、使用 Edge-TTS 和浏览器动画录制台"></textarea>
+          </div>
+        </div>
+
+        <div class="panel-card">
+          <h2 class="panel-title">
+            <span id="lblOutputTitle">3. 生成的结构化提示词（可直接粘贴到任意 AI）</span>
+          </h2>
+          <textarea id="promptOutput" class="output-box" spellcheck="false"></textarea>
+          <div class="output-toolbar">
+            <span id="outputStats" class="output-stats">0 chars</span>
+            <div class="btn-group">
+              <button id="savePromptBtn" class="btn-secondary" type="button">收藏</button>
+              <button id="downloadPromptBtn" class="btn-secondary" type="button">导出 .md</button>
+              <button id="copyPromptBtn" class="btn-primary" type="button">一键复制提示词</button>
+            </div>
+          </div>
+
+          <div class="saved-section">
+            <div class="panel-title" style="margin-bottom: 6px; font-size: 14px;">
+              <span id="lblSavedTitle">本地收藏的提示词</span>
+              <span id="savedCount" class="tab-count">0</span>
+            </div>
+            <div id="savedList" class="saved-list"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div id="footerNote"></div>
+      <div id="footerLinks" class="footer-links"></div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="./config.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const CFG = window.APP_CONFIG;
+      const STORAGE_KEYS = {
+        lang: "awf_lang_v1",
+        theme: "awf_theme_v1",
+        saved: "awf_saved_prompts_v1"
+      };
+
+      const I18N = {
+        zh: {
+          pageTitle: "AI 工作流匹配器 & 提示词生成器",
+          tabMatcher: "工作流匹配器",
+          tabPrompt: "提示词生成器",
+          platform: "发布平台 Platform",
+          goal: "核心目标 Goal",
+          format: "内容形式 Format",
+          budget: "成本偏好 Budget",
+          all: "全部",
+          reset: "重置筛选",
+          matchedSummary: (n, total) => `已按匹配度排序，共显示 ${n} / ${total} 条零成本工作流`,
+          matchBadge: (pct) => `匹配度 ${pct}%`,
+          usePromptBtn: "载入提示词生成器 →",
+          copyStackBtn: "复制流程",
+          presetTitle: "1. 选择平台提示词模板",
+          inputTitle: "2. 填写选题参数",
+          topic: "核心选题 / 痛点主题",
+          topicPh: "例如：普通人如何用 3 个免费 AI 工具日更 6 个自媒体平台",
+          audience: "目标受众",
+          audiencePh: "例如：副业新手 / 独立开发者 / 知识博主",
+          tone: "表达风格",
+          outputLang: "生成内容语言",
+          cta: "结尾引流 / 互动 CTA",
+          ctaPh: "例如：评论区扣【工作流】获取免费在线匹配工具",
+          notes: "补充素材 / 案例要点（可选）",
+          notesPh: "例如：强调 $0 零成本、纯配音不出镜、使用 Edge-TTS 与浏览器动画录制台",
+          outputTitle: "3. 生成的结构化提示词（直接粘贴到 DeepSeek / ChatGPT / Claude / Gemini）",
+          saveBtn: "收藏",
+          downloadBtn: "导出 .md",
+          copyBtn: "一键复制提示词",
+          savedTitle: "本地收藏的提示词",
+          savedEmpty: "暂无收藏，点击上方「收藏」即可保存在当前浏览器中。",
+          loadBtn: "载入",
+          delBtn: "删除",
+          copiedToast: "已复制到剪贴板",
+          savedToast: "已保存到本地收藏夹",
+          loadedToast: "已载入对应提示词模板",
+          tones: [
+            { value: "sharp", label: "犀利干货（去水分、强结论）" },
+            { value: "friendly", label: "朋友聊天（接地气、有共鸣）" },
+            { value: "analytical", label: "深度拆解（逻辑严谨、数据支撑）" },
+            { value: "story", label: "故事反差（情绪拉满、适合短视频）" }
+          ]
+        },
+        en: {
+          pageTitle: "AI Workflow Finder & Prompt Generator",
+          tabMatcher: "Workflow Finder",
+          tabPrompt: "Prompt Generator",
+          platform: "Platform",
+          goal: "Primary Goal",
+          format: "Content Format",
+          budget: "Budget Preference",
+          all: "All",
+          reset: "Reset Filters",
+          matchedSummary: (n, total) => `Sorted by relevance — showing ${n} of ${total} zero-cost workflows`,
+          matchBadge: (pct) => `${pct}% Match`,
+          usePromptBtn: "Open in Prompt Studio →",
+          copyStackBtn: "Copy Plan",
+          presetTitle: "1. Choose Platform Prompt Preset",
+          inputTitle: "2. Configure Topic Parameters",
+          topic: "Core Topic / Pain Point",
+          topicPh: "e.g. How a solo creator runs 6 channels with $0 AI tools",
+          audience: "Target Audience",
+          audiencePh: "e.g. Solo creators / Indie hackers / Tech educators",
+          tone: "Voice & Tone",
+          outputLang: "Target Output Language",
+          cta: "Closing Call-to-Action (CTA)",
+          ctaPh: "e.g. Comment 'WORKFLOW' for the free interactive tool link",
+          notes: "Extra Context / Proof Points (Optional)",
+          notesPh: "e.g. Emphasize $0 cost, faceless narration with Edge-TTS + Canvas Animator",
+          outputTitle: "3. Structured Prompt (Paste into DeepSeek / ChatGPT / Claude / Gemini)",
+          saveBtn: "Save",
+          downloadBtn: "Export .md",
+          copyBtn: "Copy Prompt",
+          savedTitle: "Saved Prompts (Local Browser)",
+          savedEmpty: "No saved prompts yet. Click Save to bookmark your best prompts.",
+          loadBtn: "Load",
+          delBtn: "Delete",
+          copiedToast: "Copied to clipboard",
+          savedToast: "Saved to local library",
+          loadedToast: "Loaded matching prompt preset",
+          tones: [
+            { value: "sharp", label: "Sharp & Tactical (Zero fluff)" },
+            { value: "friendly", label: "Conversational & Relatable" },
+            { value: "analytical", label: "Deep Analytical Breakdown" },
+            { value: "story", label: "High-Contrast Storytelling" }
+          ]
+        }
+      };
+
+      const state = {
+        lang: localStorage.getItem(STORAGE_KEYS.lang) || "zh",
+        theme: localStorage.getItem(STORAGE_KEYS.theme) || "light",
+        activeTab: "matcher",
+        filters: { platform: "all", goal: "all", format: "all", budget: "all" },
+        preset: "storyboard_json",
+        saved: loadSaved()
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function loadSaved() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEYS.saved) || "[]");
+        } catch {
+          return [];
+        }
+      }
+
+      function persistSaved() {
+        localStorage.setItem(STORAGE_KEYS.saved, JSON.stringify(state.saved));
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+      }
+
+      async function copyText(text) {
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+        }
+        showToast(I18N[state.lang].copiedToast);
+      }
+
+      function applyTheme() {
+        document.documentElement.setAttribute("data-theme", state.theme);
+        $("themeToggleBtn").textContent = state.theme === "dark" ? "🌙 Dark" : "☀️ Light";
+      }
+
+      function switchTab(tab) {
+        state.activeTab = tab;
+        const isMatcher = tab === "matcher";
+        $("tabMatcher").classList.toggle("active", isMatcher);
+        $("tabPrompt").classList.toggle("active", !isMatcher);
+        $("tabMatcher").setAttribute("aria-selected", String(isMatcher));
+        $("tabPrompt").setAttribute("aria-selected", String(!isMatcher));
+        $("viewMatcher").classList.toggle("active", isMatcher);
+        $("viewPrompt").classList.toggle("active", !isMatcher);
+      }
+
+      function renderStaticCopy() {
+        const t = I18N[state.lang];
+        const b = CFG.brand[state.lang];
+        document.documentElement.lang = state.lang === "zh" ? "zh-CN" : "en";
+        document.title = `${b.name} | ${t.pageTitle}`;
+        $("brandName").textContent = b.name;
+        $("heroBadge").textContent = b.badge;
+        $("heroTitle").textContent = t.pageTitle;
+        $("heroSubtitle").textContent = b.subtitle;
+        $("footerNote").textContent = b.footerNote;
+        $("langToggleBtn").textContent = state.lang === "zh" ? "Switch to EN" : "切换中文";
+
+        $("tabMatcherLabel").textContent = t.tabMatcher;
+        $("tabPromptLabel").textContent = t.tabPrompt;
+        $("lblPlatform").textContent = t.platform;
+        $("lblGoal").textContent = t.goal;
+        $("lblFormat").textContent = t.format;
+        $("lblBudget").textContent = t.budget;
+        $("resetFiltersBtn").textContent = t.reset;
+
+        $("lblPresetTitle").textContent = t.presetTitle;
+        $("lblInputTitle").textContent = t.inputTitle;
+        $("lblTopic").textContent = t.topic;
+        $("inputTopic").placeholder = t.topicPh;
+        $("lblAudience").textContent = t.audience;
+        $("inputAudience").placeholder = t.audiencePh;
+        $("lblTone").textContent = t.tone;
+        $("lblOutputLang").textContent = t.outputLang;
+        $("lblCta").textContent = t.cta;
+        $("inputCta").placeholder = t.ctaPh;
+        $("lblNotes").textContent = t.notes;
+        $("inputNotes").placeholder = t.notesPh;
+        $("lblOutputTitle").textContent = t.outputTitle;
+        $("savePromptBtn").textContent = t.saveBtn;
+        $("downloadPromptBtn").textContent = t.downloadBtn;
+        $("copyPromptBtn").textContent = t.copyBtn;
+        $("lblSavedTitle").textContent = t.savedTitle;
+
+        // Tone options
+        const prevTone = $("inputTone").value || "sharp";
+        $("inputTone").innerHTML = t.tones
+          .map((item) => `<option value="${item.value}">${item.label}</option>`)
+          .join("");
+        $("inputTone").value = prevTone;
+
+        // Footer links
+        $("footerLinks").innerHTML = CFG.ctaLinks
+          .map((l) => `<a href="${l.url}" target="_blank" rel="noopener noreferrer">${l.label[state.lang]}</a>`)
+          .join("");
+      }
+
+      function renderChipGroup(containerId, items, filterKey) {
+        const container = $(containerId);
+        const allLabel = I18N[state.lang].all;
+        const list = [{ id: "all", label: { zh: allLabel, en: allLabel } }, ...items];
+        container.innerHTML = "";
+        list.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "chip" + (state.filters[filterKey] === item.id ? " selected" : "");
+          btn.textContent = item.label[state.lang];
+          btn.addEventListener("click", () => {
+            state.filters[filterKey] = item.id;
+            renderFilters();
+            renderWorkflows();
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function renderFilters() {
+        renderChipGroup("platformChips", CFG.platforms, "platform");
+        renderChipGroup("goalChips", CFG.goals, "goal");
+        renderChipGroup("formatChips", CFG.formats, "format");
+        renderChipGroup("budgetChips", CFG.budgets, "budget");
+      }
+
+      function scoreWorkflow(wf) {
+        const f = state.filters;
+        let checks = 0;
+        let hits = 0;
+
+        if (f.platform !== "all") {
+          checks += 2;
+          if (wf.platforms.includes(f.platform)) hits += 2;
+        }
+        if (f.goal !== "all") {
+          checks += 1.5;
+          if (wf.goals.includes(f.goal)) hits += 1.5;
+        }
+        if (f.format !== "all") {
+          checks += 1.5;
+          if (wf.formats.includes(f.format)) hits += 1.5;
+        }
+        if (f.budget !== "all") {
+          checks += 1;
+          if (wf.budget === f.budget || f.budget === "freemium") hits += 1;
+        }
+
+        if (checks === 0) return 100;
+        return Math.round((hits / checks) * 100);
+      }
+
+      function getPlatformLabel(id) {
+        const found = CFG.platforms.find((p) => p.id === id);
+        return found ? found.label[state.lang] : id;
+      }
+
+      function renderWorkflows() {
+        const t = I18N[state.lang];
+        const scored = CFG.workflows
+          .map((wf) => ({ wf, score: scoreWorkflow(wf) }))
+          .filter((x) => x.score > 0)
+          .sort((a, b) => b.score - a.score);
+
+        $("matchCountBadge").textContent = String(scored.length);
+        $("filterSummaryText").textContent = t.matchedSummary(scored.length, CFG.workflows.length);
+
+        const listEl = $("workflowList");
+        listEl.innerHTML = "";
+
+        scored.forEach(({ wf, score }) => {
+          const card = document.createElement("article");
+          card.className = "wf-card";
+
+          const platTags = wf.platforms.slice(0, 4).map((p) => `<span class="tag">${getPlatformLabel(p)}</span>`).join("");
+          const extraTag = wf.platforms.length > 4 ? `<span class="tag">+${wf.platforms.length - 4}</span>` : "";
+
+          const stackRows = wf.stack
+            .map(
+              (s) =>
+                `<div class="stack-row"><span class="stack-role">${s.role[state.lang]}</span><span class="stack-tool">${s.tool}</span></div>`
+            )
+            .join("");
+
+          const stepsHtml = wf.steps[state.lang].map((st) => `<li>${st}</li>`).join("");
+
+          card.innerHTML = `
+            <div class="wf-top">
+              <div class="wf-meta-tags">
+                <span class="tag tag-free">${wf.cost[state.lang]}</span>
+                <span class="tag">${wf.difficulty[state.lang]}</span>
+                ${platTags}${extraTag}
+              </div>
+              <span class="match-score">${t.matchBadge(score)}</span>
+            </div>
+            <h3 class="wf-title">${wf.title[state.lang]}</h3>
+            <p class="wf-summary">${wf.summary[state.lang]}</p>
+            <div class="stack-table">${stackRows}</div>
+            <ol class="wf-steps">${stepsHtml}</ol>
+            <div class="wf-kpi">${wf.kpiTip[state.lang]}</div>
+            <div class="wf-actions">
+              <span class="wf-time">⏱ ${wf.timeEstimate[state.lang]}</span>
+              <div class="btn-group">
+                <button type="button" class="btn-secondary js-copy-wf">${t.copyStackBtn}</button>
+                <button type="button" class="btn-primary js-open-prompt">${t.usePromptBtn}</button>
+              </div>
+            </div>
+          `;
+
+          card.querySelector(".js-copy-wf").addEventListener("click", () => {
+            const plain = [
+              `# ${wf.title[state.lang]}`,
+              wf.summary[state.lang],
+              "",
+              ...wf.stack.map((s) => `- ${s.role[state.lang]}: ${s.tool}`),
+              "",
+              ...wf.steps[state.lang].map((st, idx) => `${idx + 1}. ${st}`),
+              "",
+              wf.kpiTip[state.lang]
+            ].join("\n");
+            copyText(plain);
+          });
+
+          card.querySelector(".js-open-prompt").addEventListener("click", () => {
+            state.preset = wf.defaultPromptPreset || "storyboard_json";
+            renderPresets();
+            generatePrompt();
+            switchTab("prompt");
+            showToast(t.loadedToast);
+          });
+
+          listEl.appendChild(card);
+        });
+      }
+
+      function renderPresets() {
+        const grid = $("presetGrid");
+        grid.innerHTML = "";
+        CFG.promptPresets.forEach((p) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "preset-btn" + (state.preset === p.id ? " active" : "");
+          btn.innerHTML = `
+            <span class="preset-btn-title">${p.label[state.lang]}</span>
+            <span class="preset-btn-desc">${p.description[state.lang]}</span>
+          `;
+          btn.addEventListener("click", () => {
+            state.preset = p.id;
+            renderPresets();
+            generatePrompt();
+          });
+          grid.appendChild(btn);
+        });
+      }
+
+      function generatePrompt() {
+        const isZhUI = state.lang === "zh";
+        const topic = $("inputTopic").value.trim() || (isZhUI ? "普通人如何用 3 个免费 AI 工具日更 6 个自媒体平台" : "How a solo creator runs 6 channels with $0 AI tools");
+        const audience = $("inputAudience").value.trim() || (isZhUI ? "AI 自媒体新手、独立创作者" : "Solo creators and indie builders");
+        const toneVal = $("inputTone").value || "sharp";
+        const outLang = $("inputOutputLang").value || "zh";
+        const cta = $("inputCta").value.trim() || (isZhUI ? "评论区回复【工作流】获取免费在线匹配工具" : "Comment 'WORKFLOW' to get the free interactive tool link");
+        const notes = $("inputNotes").value.trim() || (isZhUI ? "全程 $0 零成本、纯配音不出镜、适合 Edge-TTS + 浏览器动画录制" : "Strict $0 stack, faceless voiceover with Edge-TTS + Browser Canvas Animator");
+
+        const toneMap = {
+          sharp: { zh: "犀利干货、句句去水分、先抛反常识结论", en: "Sharp, tactical, zero-fluff, lead with counter-intuitive insight" },
+          friendly: { zh: "像朋友聊天一样自然接地气，有代入感", en: "Warm, conversational, relatable like talking to a smart friend" },
+          analytical: { zh: "结构严谨、有数据与对比拆解，建立专业权威", en: "Structured, analytical, backed by clear frameworks and comparisons" },
+          story: { zh: "强反差开场与情绪推进，高完播节奏", en: "High-contrast narrative arc built for maximum retention" }
+        };
+
+        const langInstruction =
+          outLang === "zh"
+            ? "请全部使用简体中文输出。"
+            : outLang === "en"
+            ? "Output strictly in clear, idiomatic English."
+            : "请采用中英双语对照格式输出（中文主稿 + 英文精炼版）。";
+
+        const templates = {
+          storyboard_json: `# Role
+你是一位精通「纯配音信息图动画」的资深自媒体编导与动效分镜师。
+
+# Task
+围绕主题《${topic}》，生成一份可直接导入 HTML5 Canvas 动画录制台（支持 9:16 竖屏与 16:9 横屏）的标准 JSON 分镜脚本，并附带完整配音口播稿。
+
+# Parameters
+- 目标受众：${audience}
+- 风格基调：${toneMap[toneVal].zh}
+- 补充要求：${notes}
+- 结尾 CTA：${cta}
+- 语言要求：${langInstruction}
+
+# Output Format (请严格输出以下两部分)
+## Part 1: 完整口播配音稿（约 240-300 字，适合 Edge-TTS 直接朗读，避免难读符号）
+
+## Part 2: 标准分镜 JSON（可直接复制导入 animator/index.html）
+\`\`\`json
+{
+  "title": "${topic}",
+  "watermark": "@你的账号名",
+  "theme": "paper",
+  "scenes": [
+    {
+      "type": "title",
+      "duration": 5,
+      "kicker": "ZERO-COST AI WORKFLOW",
+      "headline": "主标题（12字以内）",
+      "subheadline": "副标题补充痛点",
+      "narration": "第1镜对应口播字幕（25字左右）"
+    },
+    {
+      "type": "stat",
+      "duration": 6,
+      "kicker": "核心数据",
+      "value": "$0",
+      "label": "工具总成本",
+      "headline": "为什么90%的人卡在剪辑环节",
+      "narration": "第2镜对应口播字幕"
+    },
+    {
+      "type": "compare",
+      "duration": 7,
+      "kicker": "效率对比",
+      "headline": "传统剪辑 vs 纯配音流水线",
+      "leftTitle": "传统做法",
+      "leftItems": ["出镜布光耗时", "剪辑软件收费", "一平台重做一遍"],
+      "rightTitle": "零成本流水线",
+      "rightItems": ["Edge-TTS 神经配音", "HTML 自动出动画", "一鱼六吃自动分发"],
+      "narration": "第3镜对应口播字幕"
+    },
+    {
+      "type": "steps",
+      "duration": 8,
+      "kicker": "3步实操",
+      "headline": "零成本落地流程",
+      "items": ["1. radar.py 抓取热点", "2. repurpose.py 拆解6平台", "3. 录制台一键出片"],
+      "narration": "第4镜对应口播字幕"
+    },
+    {
+      "type": "cta",
+      "duration": 5,
+      "kicker": "立即行动",
+      "headline": "领取完整工具链",
+      "subheadline": "${cta}",
+      "narration": "第5镜结尾口播"
+    }
+  ]
+}
+\`\`\`
+请将以上 JSON 中的占位文案全部替换为针对《${topic}》的真实高质量内容，共输出 6-8 个分镜。`,
+
+          short_video: `# Role
+你是百万粉抖音/视频号「纯配音干货动画」爆款编剧。
+
+# Task
+为主题《${topic}》创作一条 60 秒竖屏纯配音口播分镜脚本。
+
+# Parameters
+- 目标受众：${audience}
+- 表达风格：${toneMap[toneVal].zh}
+- 补充素材：${notes}
+- 结尾 CTA：${cta}
+- 语言要求：${langInstruction}
+
+# Structure Requirements
+1. **黄金 3 秒钩子（0-3s）**：给出 3 个不同角度的开场第一句话（反常识 / 痛点扎心 / 数据震撼）。
+2. **主体分镜表（3-52s）**：按 6-8 个镜头输出 Markdown 表格，包含列：【时间轴 | 画面卡片类型(大字/数据/对比/步骤) | 屏幕视觉文字 | 口播台词 | 高亮关键词】。
+3. **结尾互动钩子（52-60s）**：自然衔接「${cta}」，不生硬。
+4. **发布元数据**：3 个备选标题 + 5 个精准话题标签 + 置顶评论话术。`,
+
+          xiaohongshu: `# Role
+你是小红书 AI 效率与知识干货赛道爆款图文操盘手。
+
+# Task
+围绕《${topic}》，生成一套高收藏率「8 页图文卡片」完整创作包。
+
+# Parameters
+- 目标受众：${audience}
+- 表达风格：${toneMap[toneVal].zh}
+- 补充素材：${notes}
+- 结尾 CTA：${cta}
+- 语言要求：${langInstruction}
+
+# Output Structure
+1. **5 个爆款封面标题**：控制在 18 字内，突出数字、反差或零成本收益。
+2. **8 页卡片逐页文案**：
+   - 第 1 页（封面）：主标题 + 副标题 + 视觉标签
+   - 第 2 页（痛点共鸣）：为什么大多数人做不好
+   - 第 3-6 页（4 个核心实操步骤）：每页 1 个动作，40-60 字，标出需要荧光笔高亮的关键词
+   - 第 7 页（避坑/对比表）：错误做法 vs 正确做法
+   - 第 8 页（一图保存清单 + 引流）：可照抄参数清单 + ${cta}
+3. **小红书正文（200-300 字）**：分段清晰，适当使用克制的符号分隔，结尾附 8 个搜索长尾标签。`,
+
+          wechat_article: `# Role
+你是微信公众号头部科技与效率专栏主笔，擅长把复杂 AI 工作流写得透彻且可直接照抄。
+
+# Task
+为主题《${topic}》输出深度长文写作大纲与核心段落草稿（目标成文 1800-2200 字）。
+
+# Parameters
+- 目标受众：${audience}
+- 表达风格：${toneMap[toneVal].zh}
+- 补充素材：${notes}
+- 文末引流：${cta}
+- 语言要求：${langInstruction}
+
+# Output Structure
+1. **5 个高打开率标题**（兼顾转发率与搜索关键词）。
+2. **SCQA 开头（250 字完整示范）**：直击痛点，给出本文核心收益承诺。
+3. **正文 4 大模块细纲**：每节明确【小标题 + 核心论点 + 案例/对比表 + 建议配图说明】。
+4. **文中可直接复制的 1 个实操提示词框**（提高读者收藏与转发意愿）。
+5. **文末总结 + 自然引流段**：结合「${cta}」引导读者使用免费在线工具页或关注视频号。`,
+
+          youtube_script: `# Role
+You are a veteran YouTube faceless educational channel strategist & scriptwriter.
+
+# Task
+Create a complete 6-8 minute 16:9 voiceover explainer blueprint for: "${topic}".
+
+# Parameters
+- Target Audience: ${audience}
+- Tone: ${toneMap[toneVal].en}
+- Key Context: ${notes}
+- Closing CTA: ${cta}
+- Language Rule: ${langInstruction}
+
+# Deliverables
+1. **3 High-CTR Title + Thumbnail Concepts** (visual focal point + max 4 words on thumbnail).
+2. **First 30-Second Retention Hook** (exact spoken script + on-screen motion cue).
+3. **Timestamped Chapter Script** (Intro -> Core Problem -> Zero-Cost Stack -> 3-Step Walkthrough -> Common Mistakes -> Summary & CTA), marking [VISUAL CUE] for each slide transition.
+4. **SEO Description + Chapters + 10 Tags** + 2 ideas to slice into 45s YouTube Shorts.`,
+
+          x_thread: `# Role
+You are a top tech & AI creator on X (Twitter) known for high-bookmark tactical threads.
+
+# Task
+Write an 8–10 tweet viral thread on: "${topic}".
+
+# Parameters
+- Target Audience: ${audience}
+- Tone: ${toneMap[toneVal].en}
+- Context: ${notes}
+- Closing CTA: ${cta}
+- Language Rule: ${langInstruction}
+
+# Rules
+- Tweet 1: Strong outcome hook + clear promise + visual suggestion (e.g., 15s clean screen recording). NO external links in Tweet 1.
+- Tweets 2–8: One concrete step/insight per tweet, short punchy lines, under 260 chars each (or crisp Chinese equivalent).
+- Tweet 9: Compact bookmarkable zero-cost tool stack summary.
+- Tweet 10: Closing CTA (${cta}) + placeholder for GitHub / tool link.`
+        };
+
+        const result = templates[state.preset] || templates.storyboard_json;
+        $("promptOutput").value = result;
+        updateStats();
+      }
+
+      function updateStats() {
+        const text = $("promptOutput").value;
+        const lines = text ? text.split("\n").length : 0;
+        $("outputStats").textContent = `${text.length} chars · ${lines} lines`;
+      }
+
+      function renderSavedList() {
+        const t = I18N[state.lang];
+        $("savedCount").textContent = String(state.saved.length);
+        const list = $("savedList");
+        list.innerHTML = "";
+
+        if (!state.saved.length) {
+          list.innerHTML = `<div style="font-size:12.5px;color:var(--ink-muted);">${t.savedEmpty}</div>`;
+          return;
+        }
+
+        state.saved.forEach((item, idx) => {
+          const row = document.createElement("div");
+          row.className = "saved-item";
+          row.innerHTML = `
+            <div class="saved-item-meta">
+              <div class="saved-item-title">${item.title}</div>
+              <div class="saved-item-sub">${item.preset} · ${item.date}</div>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn-secondary js-load" style="padding:5px 10px;font-size:12px;">${t.loadBtn}</button>
+              <button type="button" class="btn-secondary js-del" style="padding:5px 10px;font-size:12px;">${t.delBtn}</button>
+            </div>
+          `;
+          row.querySelector(".js-load").addEventListener("click", () => {
+            $("promptOutput").value = item.content;
+            updateStats();
+            showToast(t.loadedToast);
+          });
+          row.querySelector(".js-del").addEventListener("click", () => {
+            state.saved.splice(idx, 1);
+            persistSaved();
+            renderSavedList();
+          });
+          list.appendChild(row);
+        });
+      }
+
+      // Bindings
+      $("langToggleBtn").addEventListener("click", () => {
+        state.lang = state.lang === "zh" ? "en" : "zh";
+        localStorage.setItem(STORAGE_KEYS.lang, state.lang);
+        renderAll();
+      });
+
+      $("themeToggleBtn").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        localStorage.setItem(STORAGE_KEYS.theme, state.theme);
+        applyTheme();
+      });
+
+      $("tabMatcher").addEventListener("click", () => switchTab("matcher"));
+      $("tabPrompt").addEventListener("click", () => switchTab("prompt"));
+
+      $("resetFiltersBtn").addEventListener("click", () => {
+        state.filters = { platform: "all", goal: "all", format: "all", budget: "all" };
+        renderFilters();
+        renderWorkflows();
+      });
+
+      ["inputTopic", "inputAudience", "inputTone", "inputOutputLang", "inputCta", "inputNotes"].forEach((id) => {
+        $(id).addEventListener("input", generatePrompt);
+        $(id).addEventListener("change", generatePrompt);
+      });
+
+      $("promptOutput").addEventListener("input", updateStats);
+
+      $("copyPromptBtn").addEventListener("click", () => copyText($("promptOutput").value));
+
+      $("downloadPromptBtn").addEventListener("click", () => {
+        const blob = new Blob([$("promptOutput").value], { type: "text/markdown;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `prompt_${state.preset}_${new Date().toISOString().slice(0, 10)}.md`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+
+      $("savePromptBtn").addEventListener("click", () => {
+        const title = $("inputTopic").value.trim() || state.preset;
+        state.saved.unshift({
+          title,
+          preset: state.preset,
+          date: new Date().toLocaleDateString(),
+          content: $("promptOutput").value
+        });
+        state.saved = state.saved.slice(0, 20);
+        persistSaved();
+        renderSavedList();
+        showToast(I18N[state.lang].savedToast);
+      });
+
+      function renderAll() {
+        applyTheme();
+        renderStaticCopy();
+        renderFilters();
+        renderWorkflows();
+        renderPresets();
+        generatePrompt();
+        renderSavedList();
+      }
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
